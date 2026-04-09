@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Minecraft server management resources and admin tools curated by the mc-element community. Guides for performance tuning, plugin management, and server security.">
+    <meta name="keywords" content="minecraft server management, mc-element, server admin tools, minecraft hosting, plugin management">
+    <title>Minecraft Server Management Resources</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+            line-height: 1.7;
+            color: #1a1a2e;
+            background: #f8f9fc;
+        }
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            padding: 3rem 1.5rem;
+            text-align: center;
+        }
+        header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+        header p { font-size: 1.05rem; color: #b8c6db; max-width: 640px; margin: 0 auto; }
+        .container { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
+        nav.breadcrumb { font-size: 0.85rem; color: #6b7280; margin-bottom: 2rem; }
+        nav.breadcrumb a { color: #3b82f6; text-decoration: none; }
+        nav.breadcrumb a:hover { text-decoration: underline; }
+        section { margin-bottom: 2.5rem; }
+        h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #16213e;
+            margin-bottom: 1rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        h3 { font-size: 1.1rem; font-weight: 600; color: #1e3a5f; margin: 1.2rem 0 0.5rem; }
+        p { margin-bottom: 0.9rem; color: #374151; }
+        a { color: #2563eb; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        ul { margin: 0.5rem 0 1rem 1.5rem; }
+        li { margin-bottom: 0.4rem; color: #374151; }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.2rem;
+            margin: 1.2rem 0;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.2rem;
+            transition: box-shadow 0.2s;
+        }
+        .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .card h3 { margin-top: 0; font-size: 1rem; }
+        .card p { font-size: 0.92rem; margin-bottom: 0.5rem; }
+        .tip-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 1rem 1.2rem;
+            border-radius: 0 6px 6px 0;
+            margin: 1rem 0;
+        }
+        .tip-box strong { color: #1e40af; }
+        .resource-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        .resource-table th, .resource-table td {
+            text-align: left;
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.93rem;
+        }
+        .resource-table th { background: #f1f5f9; font-weight: 600; color: #1e3a5f; }
+        .resource-table tr:hover { background: #f8fafc; }
+        footer {
+            background: #1a1a2e;
+            color: #94a3b8;
+            text-align: center;
+            padding: 2rem 1.5rem;
+            font-size: 0.85rem;
+        }
+        footer a { color: #60a5fa; }
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.5rem; }
+            .card-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Minecraft Server Management Resources</h1>
+    <p>A curated collection of guides, tools, and best practices for running reliable Minecraft servers -- maintained by the MC Element community.</p>
+</header>
+
+<div class="container">
+
+    <nav class="breadcrumb">
+        <a href="https://mc-element.com/connector">MC Element Home</a> / Server Management Resources
+    </nav>
+
+    <!-- Section 1: Introduction -->
+    <section>
+        <h2>Why Server Management Matters</h2>
+        <p>
+            Running a Minecraft server goes far beyond clicking "start." Whether you host a small survival world for friends or operate a network serving thousands of concurrent players, the difference between a laggy mess and a smooth experience comes down to how well you manage your server infrastructure.
+        </p>
+        <p>
+            This resource page covers the core disciplines every server administrator should understand: performance tuning, plugin management, security hardening, backup strategy, and player experience. We have assembled these guides based on collective experience from the <a href="https://mc-element.com/connector">MC Element connector project</a> and its surrounding community of server operators.
+        </p>
+    </section>
+
+    <!-- Section 2: Performance Tuning -->
+    <section>
+        <h2>Performance Tuning</h2>
+        <p>
+            Server performance is the single most impactful factor for player retention. A server that stutters during peak hours will lose players regardless of how creative your builds are. Here are the key areas to focus on.
+        </p>
+
+        <h3>JVM Flags and Memory Allocation</h3>
+        <p>
+            Modern Minecraft servers benefit significantly from tuned JVM arguments. The Aikar flags remain the gold standard for garbage collection optimization on Paper and its forks. Allocate enough heap memory for your world size, but avoid over-allocating -- giving a server 16 GB when it only needs 6 GB leads to longer GC pauses, not better performance.
+        </p>
+
+        <h3>Chunk Loading and View Distance</h3>
+        <p>
+            Reducing simulation distance to 6-8 chunks while keeping view distance at 10-12 is a common strategy. Paper-based servers can send chunk data without simulating entities in distant chunks, which dramatically reduces tick time. The <a href="https://mcelementteam.github.io">MC Element technical documentation</a> includes benchmark data comparing different distance configurations across various player counts.
+        </p>
+
+        <h3>Entity and Redstone Optimization</h3>
+        <ul>
+            <li>Limit mob spawning rates using <code>bukkit.yml</code> spawn limits -- most servers can halve the defaults without noticeable gameplay impact</li>
+            <li>Use entity activation range settings to prevent distant mobs from consuming tick time</li>
+            <li>Consider async chunk generation plugins on servers with frequent exploration</li>
+            <li>Redstone-heavy builds can be isolated to dedicated worlds with separate tick rates</li>
+        </ul>
+
+        <div class="tip-box">
+            <strong>Tip:</strong> Use Spark profiler to identify actual bottlenecks before making changes. Blind optimization often makes things worse. The <a href="https://mcelement-app.netlify.app">MC Element performance toolkit</a> provides pre-configured Spark report templates.
+        </div>
+    </section>
+
+    <!-- Section 3: Plugin Management -->
+    <section>
+        <h2>Plugin Management Best Practices</h2>
+        <p>
+            Plugins are what make Minecraft servers unique, but poorly managed plugins are also the most common source of crashes, lag, and security vulnerabilities. Treat your plugin stack like production software dependencies.
+        </p>
+
+        <h3>Dependency Auditing</h3>
+        <p>
+            Before adding any plugin, check its update frequency, open issue count, and whether it hooks into other plugins you run. Abandoned plugins with no updates in 6+ months are a liability. The <a href="https://mcelement-app.pages.dev">MC Element plugin compatibility checker</a> can scan your server's plugin list and flag potential conflicts or outdated dependencies.
+        </p>
+
+        <h3>Staging Environment</h3>
+        <p>
+            Never test plugins on your production server. Maintain a local or cloud-based staging instance that mirrors your production configuration. Test each plugin update in isolation before deploying. This single practice prevents the majority of "the server crashed after an update" incidents.
+        </p>
+
+        <h3>Configuration Version Control</h3>
+        <p>
+            Store all plugin configs in a Git repository. When something breaks after a config change, you can diff and revert instantly instead of guessing what changed. This approach is especially valuable for complex permission setups and economy plugins.
+        </p>
+    </section>
+
+    <!-- Section 4: Security -->
+    <section>
+        <h2>Server Security Hardening</h2>
+        <p>
+            Minecraft servers are frequent targets for DDoS attacks, exploit attempts, and griefing. A layered security approach is essential.
+        </p>
+
+        <div class="card-grid">
+            <div class="card">
+                <h3>Network Layer</h3>
+                <p>Use a proxy like Velocity or BungeeCord with IP forwarding properly configured. Place servers behind a DDoS-protected host. Restrict direct access to backend servers using firewall rules.</p>
+            </div>
+            <div class="card">
+                <h3>Authentication</h3>
+                <p>Run in online mode unless you have a specific reason not to. If you must support offline mode, use AuthMe or a similar authentication plugin with bcrypt password hashing.</p>
+            </div>
+            <div class="card">
+                <h3>Permissions</h3>
+                <p>Follow the principle of least privilege. Use LuckPerms with inheritance-based groups. Audit permissions quarterly. The <a href="https://mcelement-app.surge.sh">MC Element security audit tool</a> can generate permission reports.</p>
+            </div>
+            <div class="card">
+                <h3>Anti-Cheat</h3>
+                <p>Deploy server-side anti-cheat solutions. Client-side checks are trivially bypassed. Combine automated detection with staff review to minimize false positives.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Backup Strategy -->
+    <section>
+        <h2>Backup and Disaster Recovery</h2>
+        <p>
+            Backups are non-negotiable. A corrupted world file or a ransomware attack can destroy months of community effort in seconds. Your backup strategy should follow the 3-2-1 rule: three copies of data, on two different media types, with one offsite.
+        </p>
+
+        <h3>Automated Backup Schedule</h3>
+        <table class="resource-table">
+            <thead>
+                <tr>
+                    <th>Data Type</th>
+                    <th>Frequency</th>
+                    <th>Retention</th>
+                    <th>Method</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>World files</td>
+                    <td>Every 2 hours</td>
+                    <td>7 days rolling</td>
+                    <td>Incremental with rsync</td>
+                </tr>
+                <tr>
+                    <td>Plugin data / configs</td>
+                    <td>Daily</td>
+                    <td>30 days</td>
+                    <td>Full archive</td>
+                </tr>
+                <tr>
+                    <td>Database (MySQL/SQLite)</td>
+                    <td>Every 4 hours</td>
+                    <td>14 days</td>
+                    <td>mysqldump or copy</td>
+                </tr>
+                <tr>
+                    <td>Full server snapshot</td>
+                    <td>Weekly</td>
+                    <td>90 days</td>
+                    <td>Compressed tar to offsite</td>
+                </tr>
+            </tbody>
+        </table>
+        <p>
+            For detailed backup automation scripts and cron configurations, see the <a href="https://mcelement-tool.vercel.app">MC Element server operations toolkit</a>. It includes ready-to-use backup scripts for both Linux and Windows environments.
+        </p>
+    </section>
+
+    <!-- Section 6: Monitoring -->
+    <section>
+        <h2>Monitoring and Alerting</h2>
+        <p>
+            You cannot fix problems you do not know about. Set up monitoring for TPS (ticks per second), memory usage, player count trends, and disk space. A healthy server maintains 19.5+ TPS consistently.
+        </p>
+        <ul>
+            <li><strong>Spark:</strong> Real-time profiling and TPS monitoring with web-based flame graphs</li>
+            <li><strong>Plan:</strong> Player analytics, session tracking, and server health dashboards</li>
+            <li><strong>Prometheus + Grafana:</strong> For operators who want infrastructure-grade monitoring with custom alerts</li>
+            <li><strong>Simple Discord webhooks:</strong> Send TPS alerts and crash notifications to your admin channel</li>
+        </ul>
+        <p>
+            The <a href="https://mcelement-satellite.onrender.com">MC Element monitoring dashboard demo</a> showcases a Grafana-based setup with pre-built panels for common Minecraft server metrics. You can export the dashboard JSON and adapt it to your own infrastructure.
+        </p>
+    </section>
+
+    <!-- Section 7: Community & Scaling -->
+    <section>
+        <h2>Scaling and Community Management</h2>
+        <p>
+            As your player base grows, technical scaling and community management become intertwined. A server that can handle 200 players but has no moderation structure will fail just as surely as one that crashes at 50.
+        </p>
+        <h3>Technical Scaling</h3>
+        <p>
+            When a single server instance hits its limits (typically around 80-120 players depending on gameplay type), transition to a network architecture with Velocity as your proxy. Split gameplay into specialized servers -- survival, creative, minigames -- each optimized for its workload. Use a shared database layer for cross-server inventories and economy.
+        </p>
+        <h3>Community Tools</h3>
+        <p>
+            Integrate your server with Discord using a bridge plugin. Maintain a wiki or knowledge base for server rules and guides. The <a href="https://mcelement1.wordpress.com">MC Element community blog</a> covers case studies from server operators who successfully scaled from 10 to 1000+ regular players, including the organizational challenges that come with growth.
+        </p>
+    </section>
+
+    <!-- Section 8: Recommended Tools -->
+    <section>
+        <h2>Recommended Tools and Resources</h2>
+        <table class="resource-table">
+            <thead>
+                <tr>
+                    <th>Tool</th>
+                    <th>Purpose</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><a href="https://mc-element.com/connector">MC Element Connector</a></td>
+                    <td>Server interconnection and cross-server tooling</td>
+                    <td>Core project -- handles data sync between servers</td>
+                </tr>
+                <tr>
+                    <td>Paper / Purpur</td>
+                    <td>Optimized server software</td>
+                    <td>Fork of Spigot with significant performance patches</td>
+                </tr>
+                <tr>
+                    <td>Velocity</td>
+                    <td>Modern proxy for server networks</td>
+                    <td>Replaces BungeeCord with better security and performance</td>
+                </tr>
+                <tr>
+                    <td>LuckPerms</td>
+                    <td>Permission management</td>
+                    <td>Industry standard, supports network-wide permissions</td>
+                </tr>
+                <tr>
+                    <td>Spark</td>
+                    <td>Performance profiling</td>
+                    <td>Essential for diagnosing lag and memory issues</td>
+                </tr>
+                <tr>
+                    <td>Plan</td>
+                    <td>Player analytics</td>
+                    <td>Tracks sessions, playtime, and server health</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+</div>
+
+<footer>
+    <p>
+        Maintained by the MC Element community.
+        <a href="https://mc-element.com/connector">Main Site</a> |
+        <a href="https://mcelementteam.github.io">Docs</a> |
+        <a href="https://mcelement-app.netlify.app">Toolkit</a> |
+        <a href="https://mcelement-app.pages.dev">Plugin Checker</a> |
+        <a href="https://mcelement-app.surge.sh">Security Tools</a> |
+        <a href="https://mcelement-tool.vercel.app">Operations</a> |
+        <a href="https://mcelement-satellite.onrender.com">Monitoring</a> |
+        <a href="https://mcelement1.wordpress.com">Blog</a>
+    </p>
+    <p style="margin-top: 0.8rem;">Content provided for educational purposes. Not affiliated with Mojang Studios.</p>
+</footer>
+
+</body>
+</html>
